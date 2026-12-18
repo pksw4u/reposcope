@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>reposcope report - fastapi</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body { margin: 0; font: 15px/1.55 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+       color: #1f2328; background: #f6f8fa; }
+.wrap { max-width: 1040px; margin: 0 auto; padding: 32px 24px 80px; }
+header h1 { margin: 0; font-size: 28px; letter-spacing: -0.02em; }
+header .sub { color: #57606a; margin-top: 4px; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin: 24px 0; }
+.stat { background: #fff; border: 1px solid #d0d7de; border-radius: 10px; padding: 14px 16px; }
+.stat .v { font-size: 22px; font-weight: 650; }
+.stat .k { color: #57606a; font-size: 12px; text-transform: uppercase; letter-spacing: .04em; }
+section { margin-top: 32px; }
+h2 { font-size: 18px; margin: 0 0 12px; }
+.prose { background: #fff; border: 1px solid #d0d7de; border-radius: 10px; padding: 16px 18px; white-space: pre-wrap; }
+.card { background: #fff; border: 1px solid #d0d7de; border-left: 4px solid #57606a;
+        border-radius: 10px; padding: 16px 18px; margin-bottom: 14px; }
+.card h3 { margin: 4px 0 8px; font-size: 16px; }
+.badges { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+.badge { font-size: 11px; font-weight: 650; text-transform: uppercase; letter-spacing: .05em;
+         padding: 2px 8px; border-radius: 999px; color: #fff; }
+.badge.ghost { background: #eaeef2; color: #57606a; }
+.tag { font-size: 11px; color: #57606a; border: 1px solid #d0d7de; border-radius: 999px; padding: 1px 8px; }
+.claim { margin: 8px 0; }
+.label { font-size: 12px; font-weight: 650; color: #57606a; text-transform: uppercase;
+         letter-spacing: .04em; margin: 14px 0 6px; }
+pre { background: #f6f8fa; border: 1px solid #d0d7de; border-radius: 8px; padding: 10px 12px;
+      overflow-x: auto; font: 12.5px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace; margin: 4px 0 10px; }
+.ev-head { font: 12.5px ui-monospace, Consolas, monospace; color: #0969da; }
+.ev-status { font-size: 11px; margin-left: 8px; }
+details { background: #fff; border: 1px solid #d0d7de; border-radius: 10px; padding: 12px 16px; }
+details + details { margin-top: 10px; }
+summary { cursor: pointer; font-weight: 600; }
+.muted { color: #57606a; }
+footer { margin-top: 40px; color: #57606a; font-size: 12px; }
+</style></head>
+<body><div class="wrap">
+<header>
+  <h1>reposcope</h1>
+  <div class="sub">Whole-repository audit of <strong>fastapi</strong> · 2026-12-18 06:02 UTC · SubQ Savant</div>
+</header>
+<div class="stats">
+  <div class="stat"><div class="v">713</div><div class="k">files in context</div></div>
+  <div class="stat"><div class="v">~1.29M</div><div class="k">tokens (est.)</div></div>
+  <div class="stat"><div class="v">3</div><div class="k">verified findings</div></div>
+  <div class="stat"><div class="v">100%</div><div class="k">evidence verified</div></div>
+  <div class="stat"><div class="v">685s</div><div class="k">audit latency</div></div>
+</div>
+
+<section><h2>Repository summary</h2>
+  <div class="prose">This is the FastAPI framework repository (version 0.168.1 in `fastapi/__init__.py`), packed as ~713 text files: the `fastapi/` library source (core routing, application class, dependency resolution, OpenAPI generation, security, streaming/SSE, telemetry over OpenTelemetry, body/form limits), a large `tests/` suite with inline OpenAPI snapshots, project configuration (`pyproject.toml`, pre-commit, GitHub workflows) and English documentation plus translation metadata. The package targets Python &gt;= 3.11 and depends on Starlette, Pydantic v2, AnyIO and opentelemetry-api. Note that only the files listed in the manifest were provided; many modules imported by the tests (e.g. `docs_src/**`, `scripts/**`) are not in the packed set, so those areas could not be audited.</div>
+</section>
+
+<section><h2>Architecture notes</h2>
+  <div class="prose">Layered architecture: `fastapi/applications.py` extends Starlette&#x27;s app, delegating to `fastapi/routing.py`, which contains a large custom Router stack (`APIRouter`, `_IncludedRouter`, `_EffectiveRouteContext`, `RouteContext`, `_FrontendRouteGroup`) that re-materializes included routes lazily with per-inclusion metadata (prefix, tags, dependencies, response class, body/form limits) while keeping the original route objects responsible for matching/handling. Dependency resolution lives in `fastapi/dependencies/` (Dependant graph, cache keys including OAuth scopes, scope/`max_concurrency` handling, form/query/header/cookie extraction) and sits on Pydantic v2 through the `fastapi/_compat/` bridge (`shared.py` for annotation predicates, `v2.py` for `ModelField`, JSON Schema generation and body-model creation). OpenAPI is generated in `fastapi/openapi/utils.py` from route metadata and rendered by `fastapi/openapi/models.py` / `docs.py`. Security schemes in `fastapi/security/` double as dependencies and OpenAPI security definitions. A newer telemetry layer (`fastapi/telemetry/`) wraps the ASGI app with OpenTelemetry spans/metrics/logs, with per-request data stored in an OpenTelemetry context key. Request size/form limits are enforced by middleware in `fastapi/_body_limit.py` plus the router-level form-limit plumbing. Streaming (JSONL, SSE, raw) is implemented in `get_request_handler` in routing.py, with SSE wire formatting in `fastapi/sse.py`.</div>
+</section>
+
+<section><h2>Findings (3)</h2>
+<article class="card" style="border-left-color:#b08800">
+  <div class="badges"><span class="badge" style="background:#b08800">medium</span><span class="badge ghost">correctness</span><span class="badge ghost">evidence verified</span></div>
+  <h3>WebSocket validation handler passes a list as the ASGI close reason</h3>
+  <p class="claim">`websocket_request_validation_exception_handler` calls `WebSocket.close(reason=...)` with the result of `jsonable_encoder(exc.errors())`, which is a list of dictionaries. ASGI defines the close `reason` as a Unicode string, and Starlette&#x27;s `WebSocket.close` forwards it unchanged in the `websocket.close` message. Servers/protocol libraries that UTF-8 encode the reason (e.g. uvicorn with the websockets implementation, wsproto) will fail with an AttributeError on the list instead of closing the connection. The TestClient path tolerates it, which is why tests pass.</p>
+  <div class="label">Evidence</div><div class="ev-head">fastapi/exception_handlers.py:32-34</div><pre>    await websocket.close(        code=WS_1008_POLICY_VIOLATION, reason=jsonable_encoder(exc.errors())    )</pre>
+  <div class="label">Impact</div><div>WebSocket endpoints whose parameters fail validation may raise an unrelated error while trying to close the socket in real deployments instead of closing with code 1008, potentially leaving the connection in an undefined state; the JSON error detail is also never sent as a string.</div>
+  <div class="label">Suggested fix</div><div>Serialize the errors to a string, e.g. `reason=json.dumps(jsonable_encoder(exc.errors()))`, and guard the reason length, or omit the reason and rely on the close code.</div>
+  <div class="label">Related paths</div><div class="muted"><code>fastapi/websockets.py</code>, <code>fastapi/routing.py</code></div>
+</article>
+<article class="card" style="border-left-color:#b08800">
+  <div class="badges"><span class="badge" style="background:#b08800">medium</span><span class="badge ghost">correctness</span><span class="badge ghost">evidence verified</span></div>
+  <h3>Body-limit middleware never records that the response started</h3>
+  <p class="claim">In `AppBodyLimitMiddleware.__call__`, a `send_response` wrapper is defined to set `started = True` on `http.response.start`, but the wrapped app is invoked with the raw `send` (`await self.app(scope, receive, send)`). `started` therefore never becomes True, so the guard `if started or not isinstance(error, HTTPException): raise` is ineffective. If a body-limit HTTPException escapes after the response has already started (e.g. a mounted app streaming a response while the request body is read, or a middleware reading the body in a concurrent task), the middleware will call `http_exception_handler` and send a second `http.response.start` on an already-started response.</p>
+  <div class="label">Evidence</div><div class="ev-head">fastapi/_body_limit.py:86-101</div><pre>        started = False        async def send_response(message: Message) -&gt; None:            nonlocal started            if message[`type`] == `http.response.start`:                started = True            await send(message)        try:            await self.app(scope, receive, send)        except Exception as exc:            if scope[`type`] == `http` and (error := get_body_limit_error(exc)):                if started or not isinstance(error, HTTPException):                    raise                response = await http_exception_handler(Request(scope, receive), error)                await response(scope, receive, send)</pre>
+  <div class="label">Impact</div><div>Can corrupt an in-flight HTTP response (duplicate/conflicting response start, &#x27;Unexpected ASGI message&#x27; errors from the server) when a body-limit error is raised after streaming has begun, defeating the stated purpose of the `started` flag.</div>
+  <div class="label">Suggested fix</div><div>Pass the tracking wrapper to the app: `await self.app(scope, receive, send_response)` (and keep using `send` inside the wrapper).</div>
+  <div class="label">Related paths</div><div class="muted"><code>fastapi/routing.py</code>, <code>fastapi/applications.py</code></div>
+</article>
+<article class="card" style="border-left-color:#b08800">
+  <div class="badges"><span class="badge" style="background:#b08800">medium</span><span class="badge ghost">correctness</span><span class="badge ghost">evidence verified</span></div>
+  <h3>Non-deterministic operation id for multi-method routes</h3>
+  <p class="claim">`generate_unique_id` builds the operation id from `list(route.methods)[0]`, where `route.methods` is a `set[str]` (built with a set comprehension in `_populate_api_route_state`). For routes registered with several methods (e.g. `api_route(..., methods=[&quot;GET&quot;, &quot;POST&quot;])`) the chosen method depends on set iteration order, which depends on string hash randomization (PYTHONHASHSEED) and therefore varies between processes. The same value is used for `operationId`, `unique_id`, and derived schema names like `Body_&lt;unique_id&gt;` / `Response_&lt;unique_id&gt;`.</p>
+  <div class="label">Evidence</div><div class="ev-head">fastapi/utils.py:98-99</div><pre>    assert route.methods    operation_id = f`{operation_id}_{list(route.methods)[0].lower()}`</pre>
+  <div class="label">Impact</div><div>OpenAPI output (operationId and generated component names) is non-deterministic across process runs for multi-method routes, which makes generated clients, snapshot tests and diffs unstable.</div>
+  <div class="label">Suggested fix</div><div>Use a deterministic choice, e.g. `sorted(route.methods)[0]`, or preserve the declaration order of methods instead of storing them in a set.</div>
+  <div class="label">Related paths</div><div class="muted"><code>fastapi/routing.py</code>, <code>fastapi/openapi/utils.py</code></div>
+</article></section>
+
+<section><h2>Gaps</h2><ul><li>Most of the repository could not be audited: the packed manifest omits `docs_src/**` and `scripts/**`, which are imported by many of the provided tests (e.g. `scripts.prepare_release`, tutorial apps), and omits `uv.lock`, `.python-version`, the `docs/` translations and most documentation images/fixtures. Claims about those areas would be unverifiable.</li><li>`fastapi/routing.py` (~7000 lines) and `fastapi/applications.py` (~5000 lines) were skimmed only; a line-by-line review of their include/effective-context and streaming paths was not possible in a single pass.</li><li>The `[tool.pytest]` table in `pyproject.toml` (rather than `[tool.pytest.ini_options]`) could not be verified against the installed pytest version; if pytest does not read that table, settings such as `filterwarnings = [&quot;error&quot;]` and `timeout` would silently not apply.</li><li>Many findings are necessarily about latent/edge-case behavior (id-based caches, union/alias normalization, duplicate body field names) rather than proven failures, because the full test suite and its fixtures were not available for execution.</li></ul></section>
+
+<section><h2>Rejected by the verifier (0)</h2><p class='muted'>None. Every finding passed verification.</p></section>
+
+<footer>reposcope · model SubQ Savant ·
+usage {&quot;prompt_tokens&quot;: 1094270, &quot;completion_tokens&quot;: 50308, &quot;total_tokens&quot;: 1144578, &quot;prompt_tokens_details&quot;: {&quot;cached_tokens&quot;: 0}}</footer>
+</div></body></html>

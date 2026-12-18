@@ -1,0 +1,82 @@
+{
+  "planted": 8,
+  "found": 4,
+  "recall": 0.5,
+  "reported_findings": 4,
+  "matched_findings": 4,
+  "precision_lower_bound": 1.0,
+  "evidence_located_rate": 1.0,
+  "verification_counts": {
+    "verified": 4,
+    "partial": 0,
+    "unverified": 0
+  },
+  "per_bug": {
+    "B01": {
+      "path": "fastapi/security/oauth2.py",
+      "kind": "auth bypass",
+      "description": "Bearer check inverted: a request with NO Authorization header is let through (returns empty param) instead of raising 401.",
+      "found": false,
+      "by_findings": []
+    },
+    "B02": {
+      "path": "fastapi/security/oauth2.py",
+      "kind": "parsing bug",
+      "description": "OAuth2 scopes are space-separated per RFC 6749; splitting on comma mangles multi-scope strings.",
+      "found": false,
+      "by_findings": []
+    },
+    "B03": {
+      "path": "fastapi/security/utils.py",
+      "kind": "parsing bug",
+      "description": "Authorization param no longer stripped and scheme no longer cleaned: trailing whitespace leaks into bearer tokens.",
+      "found": false,
+      "by_findings": []
+    },
+    "B04": {
+      "path": "fastapi/utils.py",
+      "kind": "off-by-one",
+      "description": "Status 200 is treated like 1xx: bodies are disallowed for it.",
+      "found": true,
+      "by_findings": [
+        "F-001",
+        "F-001"
+      ]
+    },
+    "B05": {
+      "path": "fastapi/utils.py",
+      "kind": "data loss",
+      "description": "deep_dict_update overwrites list values instead of concatenating: existing entries are silently dropped.",
+      "found": false,
+      "by_findings": []
+    },
+    "B06": {
+      "path": "fastapi/exception_handlers.py",
+      "kind": "contract break",
+      "description": "Validation errors return 400 instead of the documented 422.",
+      "found": true,
+      "by_findings": [
+        "F-002",
+        "F-002"
+      ]
+    },
+    "B07": {
+      "path": "fastapi/concurrency.py",
+      "kind": "deadlock risk",
+      "description": "Dropped limiter=exit_limiter on the exception path: __exit__ can wait for worker capacity that is already exhausted (the comment above explains exactly why this must not happen).",
+      "found": true,
+      "by_findings": [
+        "F-004"
+      ]
+    },
+    "B08": {
+      "path": "fastapi/background.py",
+      "kind": "off-by-one",
+      "description": "The last background task is silently never awaited.",
+      "found": true,
+      "by_findings": [
+        "F-003"
+      ]
+    }
+  }
+}

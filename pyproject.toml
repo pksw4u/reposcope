@@ -1,0 +1,19 @@
+[project]
+name = "reposcope"
+version = "0.1.0"
+description = "Whole-repository code auditor on SubQ Savant's 4M-token context"
+requires-python = ">=3.11"
+dependencies = [
+    "httpx>=0.27",
+    "pydantic>=2.7",
+]
+
+[project.scripts]
+reposcope = "reposcope.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/reposcope"]

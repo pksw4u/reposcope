@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+.env
+demo-repos/
+bench/work/
+demo/cache/
+reports/
+video/node_modules/
+video/out/
+*.egg-info/
+.pytest_cache/
+.ruff_cache/

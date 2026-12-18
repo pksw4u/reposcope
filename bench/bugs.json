@@ -1,0 +1,74 @@
+[
+  {
+    "id": "B01",
+    "path": "fastapi/security/oauth2.py",
+    "start_line": 538,
+    "end_line": 544,
+    "severity": "critical",
+    "kind": "auth bypass",
+    "description": "Bearer check inverted: a request with NO Authorization header is let through (returns empty param) instead of raising 401."
+  },
+  {
+    "id": "B02",
+    "path": "fastapi/security/oauth2.py",
+    "start_line": 157,
+    "end_line": 157,
+    "severity": "medium",
+    "kind": "parsing bug",
+    "description": "OAuth2 scopes are space-separated per RFC 6749; splitting on comma mangles multi-scope strings."
+  },
+  {
+    "id": "B03",
+    "path": "fastapi/security/utils.py",
+    "start_line": 6,
+    "end_line": 7,
+    "severity": "medium",
+    "kind": "parsing bug",
+    "description": "Authorization param no longer stripped and scheme no longer cleaned: trailing whitespace leaks into bearer tokens."
+  },
+  {
+    "id": "B04",
+    "path": "fastapi/utils.py",
+    "start_line": 40,
+    "end_line": 40,
+    "severity": "medium",
+    "kind": "off-by-one",
+    "description": "Status 200 is treated like 1xx: bodies are disallowed for it."
+  },
+  {
+    "id": "B05",
+    "path": "fastapi/utils.py",
+    "start_line": 116,
+    "end_line": 116,
+    "severity": "medium",
+    "kind": "data loss",
+    "description": "deep_dict_update overwrites list values instead of concatenating: existing entries are silently dropped."
+  },
+  {
+    "id": "B06",
+    "path": "fastapi/exception_handlers.py",
+    "start_line": 23,
+    "end_line": 26,
+    "severity": "medium",
+    "kind": "contract break",
+    "description": "Validation errors return 400 instead of the documented 422."
+  },
+  {
+    "id": "B07",
+    "path": "fastapi/concurrency.py",
+    "start_line": 43,
+    "end_line": 45,
+    "severity": "high",
+    "kind": "deadlock risk",
+    "description": "Dropped limiter=exit_limiter on the exception path: __exit__ can wait for worker capacity that is already exhausted (the comment above explains exactly why this must not happen)."
+  },
+  {
+    "id": "B08",
+    "path": "fastapi/background.py",
+    "start_line": 65,
+    "end_line": 65,
+    "severity": "medium",
+    "kind": "off-by-one",
+    "description": "The last background task is silently never awaited."
+  }
+]
