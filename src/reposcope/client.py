@@ -6,11 +6,27 @@ import json
 import os
 import time
 from dataclasses import dataclass, field
+from pathlib import Path
 
 import httpx
 
 DEFAULT_BASE_URL = "https://api.subq.ai/v1"
 DEFAULT_MODEL = "subq-savant-1.4"
+
+
+def load_dotenv(path: Path = Path(".env")) -> None:
+    """Minimal .env loader: KEY=VALUE lines, never overriding real env vars."""
+    if not path.is_file():
+        return
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, _, value = line.partition("=")
+        key = key.strip()
+        value = value.strip().strip('"').strip("'")
+        if key and key not in os.environ:
+            os.environ[key] = value
 
 
 @dataclass
@@ -22,6 +38,7 @@ class SavantConfig:
 
     @classmethod
     def from_env(cls) -> "SavantConfig":
+        load_dotenv()
         key = os.environ.get("SUBQ_API_KEY", "")
         if not key:
             raise RuntimeError("SUBQ_API_KEY is not set")

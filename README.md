@@ -63,6 +63,7 @@ The same report is in `examples/fastapi-report.html`.
 python -m venv .venv && .venv/Scripts/pip install httpx pydantic
 export SUBQ_API_KEY=sk-...            # PowerShell: $env:SUBQ_API_KEY='sk-...'
 export PYTHONPATH=src
+# or: copy .env.example to .env and paste your key there (loaded automatically)
 
 # measure a repo
 python -m reposcope.ingest path/to/repo
